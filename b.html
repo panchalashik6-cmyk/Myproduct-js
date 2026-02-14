@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>My Products</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        margin: 0;
+        padding: 20px;
+      }
+
+      h1 {
+        text-align: center;
+      }
+
+      .top {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin: 20px 0;
+      }
+
+      input,
+      select {
+        padding: 8px;
+        font-size: 15px;
+      }
+
+      #container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+      }
+
+      .card img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+      }
+
+      button {
+        padding: 6px 14px;
+        margin-top: 8px;
+        background: red;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: darkred;
+      }
+
+      #total {
+        text-align: center;
+        font-size: 20px;
+        margin: 20px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>My Product List</h1>
+
+    <div class="top">
+      <input type="text" id="search" placeholder="Search product" />
+
+      <select id="sort">
+        <option value="">Sort By</option>
+        <option value="low">Price Low to High</option>
+        <option value="high">Price High to Low</option>
+        <option value="az">Name A to Z</option>
+        <option value="za">Name Z to A</option>
+      </select>
+    </div>
+
+    <h2 id="total">Total Price: ₹0</h2>
+
+    <div id="container"></div>
+
+    <script>
+      let data = JSON.parse(localStorage.getItem("save")) || [];
+      let container = document.getElementById("container");
+
+      function displayProducts(products) {
+        container.innerHTML = "";
+        let total = 0;
+
+        products.forEach((el, i) => {
+          total += Number(el.price);
+
+          let div = document.createElement("div");
+          div.className = "card";
+
+          let name = document.createElement("h3");
+          name.innerText = el.name;
+
+          let img = document.createElement("img");
+          img.src = el.image;
+
+          let price = document.createElement("p");
+          price.innerText = "Price: ₹" + el.price;
+
+          let btn = document.createElement("button");
+          btn.innerText = "Delete";
+
+          let editBtn = document.createElement("button");
+          editBtn.innerText = "Edit";
+          editBtn.style.background = "green";
+          editBtn.style.marginLeft = "20px";
+
+          editBtn.onclick = () => {
+            editProduct(el.id);
+          };
+
+          btn.onclick = () => {
+            deleteproduct(i);
+          };
+
+          div.append(name, img, price, btn, editBtn);
+          container.append(div);
+        });
+
+        document.getElementById("total").innerText = "Total Price: ₹" + total;
+      }
+
+      displayProducts(data);
+      document.getElementById("search").addEventListener("input", function () {
+        let value = this.value.toLowerCase();
+
+        let filtered = data.filter((el) =>
+          el.name.toLowerCase().includes(value),
+        );
+
+        displayProducts(filtered);
+      });
+
+      document.getElementById("sort").addEventListener("change", function () {
+        let value = this.value;
+        let sorted = [...data];
+
+        if (value == "low") {
+          sorted.sort((a, b) => a.price - b.price);
+        } else if (value == "high") {
+          sorted.sort((a, b) => b.price - a.price);
+        } else if (value == "az") {
+          sorted.sort((a, b) => a.name.localeCompare(b.name));
+        } else if (value == "za") {
+          sorted.sort((a, b) => b.name.localeCompare(a.name));
+        }
+
+        displayProducts(sorted);
+      });
+
+      function deleteproduct(i) {
+        data.splice(i, 1);
+        localStorage.setItem("save", JSON.stringify(data));
+        displayProducts(data);
+      }
+
+      function editProduct(id) {
+        let product = data.find((el) => el.id === id);
+
+        let newName = prompt("Enter new name", product.name);
+        let newPrice = prompt("Enter new price", product.price);
+        let newImage = prompt("Enter new image url", product.image);
+
+        if (newName !== null && newPrice !== null && newImage !== null) {
+          product.name = newName;
+          product.price = newPrice;
+          product.image = newImage;
+
+          localStorage.setItem("save", JSON.stringify(data));
+          displayProducts(data);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Product</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .container {
+        width: 350px;
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 7px rgba(0, 0, 0, 0.15);
+      }
+
+      h2 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border: 1px solid #ccc;
+        border-radius: 1px;
+        font-size: 15px;
+      }
+
+      button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 2px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .add {
+        background: #64b074;
+        color: white;
+      }
+
+      .add:hover {
+        background: #218838;
+      }
+
+      .show {
+        background: #578cc5;
+        color: white;
+      }
+
+      .show:hover {
+        background: #0069d9;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>Add Product</h2>
+
+      <form id="productForm">
+        <input type="text" id="name" placeholder="Product Name" required />
+        <input type="text" id="img" placeholder="Image URL" required />
+        <input type="number" id="price" placeholder="Price" required />
+
+        <button class="add">Add Product</button>
+        <button type="button" class="show" id="btn">Show Products</button>
+      </form>
+    </div>
+
+    <script>
+      let data = JSON.parse(localStorage.getItem("save")) || [];
+
+      document.querySelector("#productForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        let name = document.querySelector("#name").value;
+        let image = document.querySelector("#img").value;
+        let price = document.querySelector("#price").value;
+
+        let obj = { name, image, price };
+        data.push(obj);
+
+        localStorage.setItem("save", JSON.stringify(data));
+
+        alert("Product Added");
+
+        document.querySelector("#name").value = "";
+        document.querySelector("#img").value = "";
+        document.querySelector("#price").value = "";
+      });
+
+      document.querySelector("#btn").addEventListener("click", () => {
+        window.location.href = "b.html";
+      });
+    </script>
+  </body>
+</html>
